@@ -1,0 +1,51 @@
+LEAD FINDER for Windows: Home Health & Hospice agencies
+=======================================================
+
+INSTALL (one time, about 1 minute)
+1. Right-click the zip file you downloaded and choose "Extract All...",
+   then click "Extract". (Don't run the app from inside the zip.)
+2. Move "Lead Finder.exe" somewhere handy, like your Desktop or Documents.
+3. Double-click "Lead Finder.exe".
+   Windows may show a blue box saying "Windows protected your PC",
+   because the app isn't from the Microsoft Store.
+   Click "More info", then click "Run anyway". You only do this once.
+4. Optional: right-click Lead Finder.exe and choose "Pin to Start" or
+   "Send to > Desktop (create shortcut)" so it's easy to find.
+
+USE IT
+1. Double-click Lead Finder. A search page opens in your web browser.
+2. Tick the states you want (or click a region like "Southeast").
+3. Choose Home Health, Hospice, or both. Press "Find agencies".
+4. When the list appears:
+   - Click a column name to sort by it (click again to reverse).
+   - Click the boxes at the top (New agencies, Independent, ...) to filter.
+   - Type in the search box to find a name, city, contact or ZIP code.
+   - Click any row to see the full address, fax and registration details.
+   - Click the small copy icon next to an agency name, contact or phone number
+     to copy it, then paste it into your CRM.
+   - Open a row and click "Copy contact card" to copy name, contact, phones,
+     address and NPI all at once (good for a CRM notes field).
+   - Already added an agency to your CRM? Open its row and click "Hide from
+     future searches". It won't show up again in any search on this computer.
+     "Hide all on this page" hides the 50 agencies you're looking at.
+     Hid one by mistake? Click "Show them" above the results, open the row
+     and click "Unhide".
+   - To share your hidden list with a teammate, click "Download list" under
+     "Already seen" and send them the file. They click "Import list" and
+     pick it. "Import list" also accepts a CRM export saved as CSV, as long
+     as it has an NPI column.
+   - Press "Download spreadsheet" to save the list you're looking at.
+     It lands in your Downloads folder and opens in Excel.
+
+GOOD TO KNOW
+- You need an internet connection. The data comes straight from the
+  government's public NPI Registry, so it is always current.
+- Most states take under a minute. California, Texas and Florida take a few
+  minutes each. Selecting all states can take 20-40 minutes.
+- The app runs quietly in the background (no window of its own) and closes by
+  itself a few minutes after you close the browser tab. Closed the tab by
+  accident? Just double-click Lead Finder again and the page comes right back.
+- If Windows Firewall ever asks about Lead Finder, you can click "Cancel".
+  The app only talks to your own computer and the NPI Registry website.
+- Calling these numbers is fine, but normal telemarketing and do-not-call
+  rules still apply.

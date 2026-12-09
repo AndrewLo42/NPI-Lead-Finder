@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Health & Hospice Lead Finder</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --ink: #1d2433; --muted: #667085; --line: #e4e7ec;
+    --accent: #1f6feb; --accent-ink: #ffffff; --accent-soft: #e8f0fe;
+    --green: #127a43; --green-soft: #e3f5ea; --amber: #9a5b00; --amber-soft: #fff3dc;
+    --violet: #5b3cc4; --violet-soft: #efeafd; --red: #b42318;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+         color: var(--ink); background: var(--bg); }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 16px 28px;
+           display: flex; align-items: baseline; gap: 14px; }
+  header h1 { font-size: 19px; margin: 0; letter-spacing: -0.01em; }
+  header span { color: var(--muted); }
+  main { display: grid; grid-template-columns: 300px 1fr; gap: 20px; padding: 20px 28px 40px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .side { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 16px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+  .step { font-weight: 700; color: var(--accent); margin-right: 6px; }
+  input[type=text], select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+                             background: #fff; color: var(--ink); }
+  input[type=text]:focus, select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .states { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 8px;
+            display: grid; grid-template-columns: 1fr 1fr; padding: 4px; }
+  .states label { display: flex; gap: 6px; align-items: center; padding: 4px 6px; border-radius: 6px; cursor: pointer;
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .states label:hover { background: var(--bg); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12px;
+          cursor: pointer; color: var(--ink); }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .opt { display: flex; gap: 8px; align-items: center; padding: 6px 0; cursor: pointer; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .btn { font: inherit; font-weight: 600; border: 0; border-radius: 9px; padding: 11px 16px; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); width: 100%; font-size: 15px; }
+  .btn.primary:disabled { opacity: .5; cursor: default; }
+  .btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .bar { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; margin: 10px 0 6px; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .4s; }
+  .empty { text-align: center; padding: 70px 20px; color: var(--muted); }
+  .empty b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 6px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+  .stat:hover, .stat.on { border-color: var(--accent); }
+  .stat .n { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .l { color: var(--muted); font-size: 12px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .tools input[type=text] { flex: 1; min-width: 220px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); }
+  .tablewrap { border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; background: var(--card); }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 10px; border-bottom: 1px solid var(--line);
+       cursor: pointer; user-select: none; white-space: nowrap; background: #fafbfc; }
+  th:hover { color: var(--ink); }
+  th .arr { color: var(--accent); }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.lead { cursor: pointer; }
+  tr.lead:hover td { background: #fafbff; }
+  td.num { font-variant-numeric: tabular-nums; }
+  td.nowrap { white-space: nowrap; }
+  section { min-width: 0; }
+  @media (max-width: 1100px) {
+    main { grid-template-columns: 1fr; }
+    .side { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .dgrid { grid-template-columns: 1fr 1fr; }
+  }
+  .name { font-weight: 600; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .score { display: inline-block; min-width: 34px; text-align: center; border-radius: 6px; padding: 2px 6px; font-weight: 700; }
+  .s-hi { background: var(--green-soft); color: var(--green); }
+  .s-md { background: var(--amber-soft); color: var(--amber); }
+  .s-lo { background: var(--bg); color: var(--muted); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 5px; padding: 1px 6px; margin: 0 4px 3px 0; white-space: nowrap; }
+  .t-new { background: var(--green-soft); color: var(--green); }
+  .t-chg { background: var(--amber-soft); color: var(--amber); }
+  .t-chain { background: var(--violet-soft); color: var(--violet); }
+  .t-ind { background: var(--accent-soft); color: var(--accent); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  tr.detail td { background: #fbfcfe; }
+  .dgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 24px; padding: 6px 4px; }
+  .dgrid div b { display: block; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .pager { display: flex; justify-content: space-between; align-items: center; padding: 12px 2px; color: var(--muted); }
+  .banner { display: none; background: #fef3f2; color: var(--red); border: 1px solid #fecdca; border-radius: 10px;
+            padding: 10px 14px; margin-bottom: 14px; }
+  .help summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  .help p { margin: 8px 0; color: var(--muted); font-size: 13px; }
+  .cp { border: 0; background: none; padding: 2px 3px; margin-left: 3px; border-radius: 5px; cursor: pointer;
+        color: #98a2b3; vertical-align: -2px; line-height: 0; }
+  .cp svg { width: 14px; height: 14px; }
+  .cp:hover { color: var(--accent); background: var(--accent-soft); }
+  .cp.done { color: var(--green); background: var(--green-soft); }
+  .cpline { display: inline-flex; align-items: center; gap: 1px; }
+  .btn.small { padding: 6px 10px; font-size: 12px; }
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); opacity: 0;
+           background: #1d2433; color: #fff; padding: 9px 16px; border-radius: 9px; font-size: 13px;
+           transition: opacity .15s, transform .15s; pointer-events: none; max-width: 80vw;
+           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 10; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.act { pointer-events: auto; }
+  .toast button { font: inherit; font-weight: 700; color: #9cc3ff; background: none; border: 0; margin-left: 12px; padding: 0; cursor: pointer; }
+  .note { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px;
+          margin-bottom: 12px; color: var(--muted); }
+  .note button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; margin-left: 6px; cursor: pointer; font-weight: 600; }
+  .note button:hover { text-decoration: underline; }
+  .t-hid { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+  tr.lead.isHidden td { color: var(--muted); }
+  tr.lead.isHidden .name { font-weight: 500; }
+  .btn.ghost:disabled { opacity: .45; cursor: default; color: var(--muted); border-color: var(--line); }
+  .btn.hide-one { margin-left: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Home Health &amp; Hospice Lead Finder</h1>
+  <span>Agency data from the public CMS NPI Registry</span>
+</header>
+
+<main>
+  <div class="side">
+    <div class="card">
+      <h2><span class="step">1</span>Pick states</h2>
+      <input type="text" id="stateFilter" placeholder="Type to find a state…" style="width:100%">
+      <div class="chips" id="regions"></div>
+      <div class="states" id="states"></div>
+      <div class="hint" id="stateCount">No states selected</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">2</span>Agency type</h2>
+      <label class="opt"><input type="checkbox" id="tHH" checked> Home Health agencies</label>
+      <label class="opt"><input type="checkbox" id="tHS" checked> Hospice agencies</label>
+      <h2 style="margin-top:14px"><span class="step">3</span>Count as “new” if registered in the last</h2>
+      <select id="newDays" style="width:100%">
+        <option value="90">3 months</option>
+        <option value="180">6 months</option>
+        <option value="365" selected>12 months</option>
+        <option value="730">2 years</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <button class="btn primary" id="go">Find agencies</button>
+      <div id="prog" style="display:none">
+        <div class="bar"><div id="barFill"></div></div>
+        <div class="hint" id="progText">Starting…</div>
+        <button class="btn ghost" id="cancel" style="margin-top:10px;width:100%">Stop search</button>
+      </div>
+      <div class="hint" id="timeHint">Most states take under a minute. Big states like California, Texas and Florida can take a few minutes each.</div>
+    </div>
+
+    <div class="card">
+      <h2>Already seen</h2>
+      <div class="hint" id="hidCount" style="margin-top:0">Loading…</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost small" id="hidExport">⬇ Download list</button>
+        <button class="btn ghost small" id="hidImport">⬆ Import list</button>
+      </div>
+      <input type="file" id="hidFile" accept=".csv,.txt,.json,text/csv" style="display:none">
+      <div class="hint">Import a spreadsheet saved as .csv that has an NPI column, such as a teammate’s list or an export from your CRM.</div>
+    </div>
+
+    <div class="card help">
+      <details>
+        <summary>What do the scores and tags mean?</summary>
+        <p><b>New</b>: the agency registered recently. New agencies are still setting up and often need vendors and services.</p>
+        <p><b>Changed</b>: an older agency whose record was recently updated. This often means a new owner, a move or a new administrator.</p>
+        <p><b>Independent</b>: the contact runs only this agency, so decisions are made locally. <b>Chain</b>: the same contact runs many agencies, so one deal can cover many locations.</p>
+        <p><b>Hiding</b>: once an agency is in your CRM, click its row and press “Hide from future searches”, or use “Hide all on this page”. Hidden agencies are left out of every later search on this computer. Use “Show them” above the results to see or unhide them.</p>
+        <p><b>Copying</b>: click the small copy icon next to any name or phone number, then paste it into your CRM. Click a row and use “Copy contact card” to copy everything at once.</p>
+        <p><b>Score</b> (0–100) combines these and adds points when there is a direct phone number for the decision-maker. Start with the highest scores.</p>
+      </details>
+    </div>
+  </div>
+
+  <section>
+    <div class="banner" id="banner"></div>
+    <div id="emptyState" class="card empty">
+      <b>Pick one or more states, then press “Find agencies”.</b>
+      You’ll get every registered home health and hospice agency in those states, with the owner or administrator’s name and phone number.
+    </div>
+
+    <div id="results" style="display:none">
+      <div class="note" id="hidNote"></div>
+      <div class="stats" id="stats"></div>
+      <div class="tools">
+        <input type="text" id="q" placeholder="Search name, city, contact or ZIP…">
+        <select id="fType"><option value="">All types</option><option value="Home Health">Home Health</option><option value="Hospice">Hospice</option></select>
+        <select id="fState"></select>
+        <button class="btn ghost" id="export">⬇ Download spreadsheet</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr id="thead"></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span class="row"><span id="pageInfo"></span>
+          <button class="btn ghost small" id="hidePage" title="Leave every agency on this page out of future searches">Hide all on this page</button></span>
+        <span class="row">
+          <button class="btn ghost" id="prev">‹ Previous</button>
+          <button class="btn ghost" id="next">Next ›</button>
+        </span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<script>
+const STATE_NAMES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",
+  DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",
+  IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",
+  MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",
+  NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",
+  RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",
+  WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",PR:"Puerto Rico",GU:"Guam",VI:"U.S. Virgin Islands"};
+const REGIONS = {
+  "Northeast": ["CT","ME","MA","NH","RI","VT","NJ","NY","PA"],
+  "Southeast": ["AL","FL","GA","KY","MS","NC","SC","TN","VA","WV","AR","LA","DE","MD","DC"],
+  "Midwest": ["IL","IN","MI","OH","WI","IA","KS","MN","MO","NE","ND","SD"],
+  "Southwest": ["AZ","NM","OK","TX"],
+  "West": ["CO","ID","MT","NV","UT","WY","AK","CA","HI","OR","WA"],
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const selected = new Set();
+
+// ---------- state picker ----------
+function drawStates() {
+  const f = $("stateFilter").value.trim().toLowerCase();
+  $("states").innerHTML = Object.entries(STATE_NAMES)
+    .filter(([c, n]) => !f || n.toLowerCase().includes(f) || c.toLowerCase() === f)
+    .map(([c, n]) => `<label title="${esc(n)}"><input type="checkbox" data-c="${c}" ${selected.has(c) ? "checked" : ""}> ${esc(n)}</label>`)
+    .join("") || `<div class="hint" style="padding:8px">No match</div>`;
+  const n = selected.size;
+  $("stateCount").textContent = n === 0 ? "No states selected" :
+    n <= 4 ? "Selected: " + [...selected].map(c => STATE_NAMES[c]).join(", ") : n + " states selected";
+  $("timeHint").textContent = n > 10
+    ? "That’s a lot of states. A big pull can take 20–40 minutes. You can keep using your Mac meanwhile."
+    : "Most states take under a minute. Big states like California, Texas and Florida can take a few minutes each.";
+}
+$("states").addEventListener("change", e => {
+  const c = e.target.dataset.c; if (!c) return;
+  e.target.checked ? selected.add(c) : selected.delete(c); drawStates();
+});
+$("stateFilter").addEventListener("input", drawStates);
+$("regions").innerHTML = Object.keys(REGIONS).map(r => `<button class="chip" data-r="${r}">${r}</button>`).join("")
+  + `<button class="chip" data-r="ALL">All</button><button class="chip" data-r="NONE">Clear</button>`;
+$("regions").addEventListener("click", e => {
+  const r = e.target.dataset.r; if (!r) return;
+  if (r === "NONE") selected.clear();
+  else if (r === "ALL") Object.keys(STATE_NAMES).forEach(c => selected.add(c));
+  else REGIONS[r].forEach(c => selected.add(c));
+  drawStates();
+});
+drawStates();
+
+// ---------- search ----------
+let jobId = null, poll = null;
+$("go").onclick = async () => {
+  const types = [];
+  if ($("tHH").checked) types.push("homehealth");
+  if ($("tHS").checked) types.push("hospice");
+  if (!selected.size) return showBanner("Pick at least one state first.");
+  if (!types.length) return showBanner("Pick Home Health, Hospice, or both.");
+  hideBanner();
+  $("go").disabled = true; $("prog").style.display = ""; $("barFill").style.width = "2%";
+  $("progText").textContent = "Starting…";
+  try {
+    const r = await fetch("/api/search", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({states: [...selected], types, new_days: +$("newDays").value})});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Search failed");
+    jobId = d.id; poll = setInterval(checkJob, 1000);
+  } catch (e) { endSearch(); showBanner(e.message || "Couldn’t start the search."); }
+};
+$("cancel").onclick = () => { if (jobId) fetch("/api/cancel?id=" + jobId, {method: "POST"});
+  $("progText").textContent = "Stopping after the current state…"; };
+
+async function checkJob() {
+  let s;
+  try { s = await (await fetch("/api/status?id=" + jobId)).json(); } catch (e) { return; }
+  const pct = s.steps ? Math.max(2, Math.round(100 * s.step / s.steps)) : 2;
+  $("barFill").style.width = pct + "%";
+  if (!s.finished) {
+    const seg = s.seg === "hospice" ? "hospice" : "home health";
+    $("progText").textContent = s.state
+      ? `Searching ${STATE_NAMES[s.state] || s.state} ${seg} (${s.step + 1} of ${s.steps}) · ${s.kept.toLocaleString()} agencies so far · ${s.requests.toLocaleString()} pages checked`
+      : "Starting…";
+    return;
+  }
+  clearInterval(poll);
+  const d = await (await fetch("/api/results?id=" + jobId)).json();
+  endSearch();
+  if (d.error) showBanner("The registry couldn’t be reached: " + d.error + ". Check your internet connection and try again.");
+  else if (d.cancelled) showBanner("Search stopped. Showing what was found so far.");
+  loadResults(d.rows || []);
+}
+function endSearch() { $("go").disabled = false; $("prog").style.display = "none"; }
+function showBanner(m) { $("banner").textContent = m; $("banner").style.display = "block"; }
+function hideBanner() { $("banner").style.display = "none"; }
+
+// ---------- results ----------
+const COLS = [
+  {k: "lead_score", t: "Score", num: true},
+  {k: "organization_name", t: "Agency"},
+  {k: "authorized_official", t: "Decision-maker"},
+  {k: "official_phone", t: "Direct phone"},
+  {k: "phone", t: "Office phone"},
+  {k: "city", t: "City"},
+  {k: "state", t: "State"},
+  {k: "enumeration_date", t: "Registered"},
+  {k: "chain_size", t: "Tags", num: true},
+];
+let HIDDEN = {}, showHidden = false;
+let ALL = [], VIEW = [], sortK = "lead_score", sortDir = -1, page = 0, quick = "", open = new Set();
+const PAGE = 50;
+
+function loadResults(rows) {
+  ALL = rows; page = 0; quick = ""; open.clear(); showHidden = false;
+  $("emptyState").style.display = rows.length ? "none" : "";
+  $("results").style.display = rows.length ? "" : "none";
+  if (!rows.length) {
+    $("emptyState").innerHTML = "<b>No agencies found.</b>Try other states or agency types.";
+    return;
+  }
+  const states = [...new Set(rows.map(r => r.state))].sort();
+  $("fState").innerHTML = `<option value="">All states</option>` + states.map(s => `<option value="${s}">${esc(STATE_NAMES[s] || s)}</option>`).join("");
+  $("q").value = ""; $("fType").value = "";
+  render();
+}
+
+const QUICK = {
+  "": {t: "All agencies", f: () => true},
+  "new": {t: "New agencies", f: r => r.new_agency === "Y"},
+  "chg": {t: "Recently changed", f: r => r.recently_changed === "Y"},
+  "ind": {t: "Independent", f: r => r.chain_size === 1},
+  "chain": {t: "Part of a chain (10+)", f: r => r.chain_size >= 10},
+};
+
+function render() {
+  const q = $("q").value.trim().toLowerCase(), ft = $("fType").value, fs = $("fState").value;
+  const nHid = ALL.filter(r => HIDDEN[r.npi]).length;
+  $("hidNote").style.display = nHid ? "block" : "none";
+  $("hidNote").innerHTML = !nHid ? "" : showHidden
+    ? `Also showing ${nHid.toLocaleString()} agenc${nHid === 1 ? "y" : "ies"} you hid earlier (marked “Hidden”). <button id="hidToggle">Leave them out again</button>`
+    : `${nHid.toLocaleString()} agenc${nHid === 1 ? "y was" : "ies were"} left out because you hid ${nHid === 1 ? "it" : "them"} earlier. <button id="hidToggle">Show them</button>`;
+  const base = ALL.filter(r => (showHidden || !HIDDEN[r.npi]) && (!ft || r.segment.includes(ft)) && (!fs || r.state === fs) &&
+    (!q || [r.organization_name, r.dba_other_names, r.city, r.authorized_official, r.zip, r.npi].join(" ").toLowerCase().includes(q)));
+  $("stats").innerHTML = Object.entries(QUICK).map(([k, v]) =>
+    `<div class="stat ${quick === k ? "on" : ""}" data-k="${k}"><div class="n">${base.filter(v.f).length.toLocaleString()}</div><div class="l">${v.t}</div></div>`).join("");
+  VIEW = base.filter(QUICK[quick].f);
+  const col = COLS.find(c => c.k === sortK);
+  VIEW.sort((a, b) => {
+    let x = a[sortK], y = b[sortK];
+    if (col && col.num) { x = +x || 0; y = +y || 0; } else { x = String(x || "").toLowerCase(); y = String(y || "").toLowerCase(); }
+    return x < y ? -sortDir : x > y ? sortDir : (b.lead_score - a.lead_score);
+  });
+  $("thead").innerHTML = COLS.map(c => `<th data-k="${c.k}">${c.t} ${sortK === c.k ? `<span class="arr">${sortDir > 0 ? "▲" : "▼"}</span>` : ""}</th>`).join("");
+  const pages = Math.max(1, Math.ceil(VIEW.length / PAGE)); page = Math.min(page, pages - 1);
+  const slice = VIEW.slice(page * PAGE, page * PAGE + PAGE);
+  $("tbody").innerHTML = slice.map(rowHtml).join("") ||
+    `<tr><td colspan="${COLS.length}" class="empty" style="padding:40px">Nothing matches these filters.</td></tr>`;
+  $("pageInfo").textContent = VIEW.length
+    ? `Showing ${(page * PAGE + 1).toLocaleString()}–${Math.min(VIEW.length, (page + 1) * PAGE).toLocaleString()} of ${VIEW.length.toLocaleString()} agencies`
+    : "0 agencies";
+  $("prev").disabled = page === 0; $("next").disabled = page >= pages - 1;
+  const hideable = slice.filter(r => !HIDDEN[r.npi]).length;
+  $("hidePage").disabled = !hideable;
+  $("hidePage").textContent = hideable && hideable < slice.length ? `Hide the other ${hideable} on this page` : "Hide all on this page";
+}
+
+function ago(d) { d = d || 0; const m = Math.round(d / 30.4);
+  return m < 1 ? "this month" : m < 24 ? m + (m === 1 ? " month" : " months") + " ago" : Math.floor(d / 365.25) + " years ago"; }
+const COPY_ICON = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg>`;
+const CHECK_ICON = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8.5l3 3 7-7"/></svg>`;
+function cp(text, what) {
+  return text ? `<button class="cp" data-copy="${esc(text)}" data-what="${esc(what)}" title="Copy ${esc(what)}" aria-label="Copy ${esc(what)}">${COPY_ICON}</button>` : "";
+}
+function tel(p, what) {
+  return p ? `<span class="cpline"><a href="tel:${esc(p.replace(/\D/g, ""))}" title="Call">${esc(p)}</a>${cp(p, what)}</span>` : `<span class="sub">—</span>`;
+}
+function fullAddress(r) { return `${r.address}, ${r.city}, ${r.state} ${(r.zip || "").slice(0, 5)}`; }
+function contactCard(r) {
+  return [
+    ["Agency", r.organization_name], ["Also known as", r.dba_other_names], ["Type", r.segment],
+    ["Contact", [r.authorized_official, r.official_title].filter(Boolean).join(", ")],
+    ["Direct phone", r.official_phone], ["Office phone", r.phone], ["Fax", r.fax],
+    ["Address", fullAddress(r)], ["NPI", r.npi], ["NPI Registry", r.npi_lookup_url],
+  ].filter(x => x[1]).map(x => x[0] + ": " + x[1]).join("\n");
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select(); let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e2) {}
+    t.remove(); return ok;
+  }
+}
+let toastTimer;
+function toast(msg, action, fn) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show"); t.classList.toggle("act", !!action);
+  if (action) {
+    const b = document.createElement("button"); b.textContent = action;
+    b.onclick = () => { t.classList.remove("show", "act"); fn(); };
+    t.appendChild(b);
+  }
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show", "act"), action ? 7000 : 1600);
+}
+function rowHtml(r) {
+  const sc = r.lead_score >= 60 ? "s-hi" : r.lead_score >= 35 ? "s-md" : "s-lo";
+  const tags = (r.new_agency ? `<span class="tag t-new">New</span>` : "") +
+    (r.recently_changed ? `<span class="tag t-chg">Changed</span>` : "") +
+    (r.chain_size === 1 ? `<span class="tag t-ind">Independent</span>` : "") +
+    (r.chain_size >= 10 ? `<span class="tag t-chain">Chain · ${r.chain_size}</span>` :
+     r.chain_size > 1 ? `<span class="tag t-chain">Group · ${r.chain_size}</span>` : "");
+  const yr = r.enumeration_date ? new Date(r.enumeration_date + "T00:00").toLocaleDateString(undefined, {month: "short", year: "numeric"}) : "";
+  const isHid = !!HIDDEN[r.npi];
+  let h = `<tr class="lead${isHid ? " isHidden" : ""}" data-npi="${esc(r.npi)}">
+    <td><span class="score ${sc}">${r.lead_score}</span></td>
+    <td><div class="name">${esc(r.organization_name)}${cp(r.organization_name, "agency name")}</div><div class="sub">${esc(r.segment)}${r.dba_other_names ? " · aka " + esc(r.dba_other_names) : ""}</div></td>
+    <td>${esc(r.authorized_official) || "—"}${cp(r.authorized_official, "contact name")}<div class="sub">${esc(r.official_title)}</div></td>
+    <td class="nowrap">${tel(r.official_phone, "direct phone")}</td>
+    <td class="nowrap">${tel(r.phone, "office phone")}</td>
+    <td>${esc(r.city)}</td>
+    <td>${esc(r.state)}</td>
+    <td class="num nowrap">${esc(yr)}</td>
+    <td>${isHid ? `<span class="tag t-hid">Hidden</span>` : ""}${tags}</td></tr>`;
+  if (open.has(r.npi)) {
+    h += `<tr class="detail"><td></td><td colspan="${COLS.length - 1}"><div class="dgrid">
+      <div><b>Location</b>${esc(r.address)}<br>${esc(r.city)}, ${esc(r.state)} ${esc(r.zip)}${cp(fullAddress(r), "address")}</div>
+      <div><b>Mailing address</b>${esc(r.mailing_address) || "—"}</div>
+      <div><b>Fax</b>${esc(r.fax) || "—"}${cp(r.fax, "fax")}</div>
+      <div><b>Registered</b>${esc(r.enumeration_date)} (${ago(r.agency_age_days)})</div>
+      <div><b>Record last updated</b>${esc(r.last_updated)}</div>
+      <div><b>Agencies run by this contact</b>${r.chain_size}</div>
+      <div><b>Main specialty on file</b>${esc(r.primary_taxonomy)}</div>
+      <div><b>NPI number</b>${esc(r.npi)}${cp(r.npi, "NPI number")}</div>
+      <div><b>Official record</b><a href="${esc(r.npi_lookup_url)}" target="_blank" rel="noopener">View on NPI Registry ↗</a></div>
+    </div>
+    <div style="padding:8px 4px 2px"><button class="btn ghost small cp-card" data-npi="${esc(r.npi)}">${COPY_ICON.replace('<svg', '<svg style="width:13px;height:13px;vertical-align:-2px;margin-right:5px"')}Copy contact card</button>
+    ${isHid
+      ? `<button class="btn ghost small hide-one" data-unhide="${esc(r.npi)}">Unhide (show in future searches)</button><span class="sub" style="margin-left:8px">Hidden on ${esc(HIDDEN[r.npi].hidden_on)}</span>`
+      : `<button class="btn ghost small hide-one" data-hide="${esc(r.npi)}">Hide from future searches</button>`}</div></td></tr>`;
+  }
+  return h;
+}
+
+$("thead").addEventListener("click", e => {
+  const th = e.target.closest("th"); if (!th) return;
+  const k = th.dataset.k;
+  if (sortK === k) sortDir = -sortDir;
+  else { sortK = k; sortDir = (COLS.find(c => c.k === k).num || k === "enumeration_date") ? -1 : 1; }
+  page = 0; render();
+});
+$("tbody").addEventListener("click", async e => {
+  const b = e.target.closest(".cp");
+  if (b) {
+    if (await copyText(b.dataset.copy)) {
+      toast("Copied " + b.dataset.what + ": " + b.dataset.copy);
+      b.classList.add("done"); b.innerHTML = CHECK_ICON;
+      setTimeout(() => { b.classList.remove("done"); b.innerHTML = COPY_ICON; }, 1400);
+    } else toast("Couldn’t copy. Select the text and press ⌘C instead.");
+    return;
+  }
+  const hb = e.target.closest("[data-hide]");
+  if (hb) { const r = ALL.find(x => x.npi === hb.dataset.hide); if (r) hideRows([r]); return; }
+  const ub = e.target.closest("[data-unhide]");
+  if (ub) { unhideNpis([ub.dataset.unhide]); return; }
+  const card = e.target.closest(".cp-card");
+  if (card) {
+    const r = ALL.find(x => x.npi === card.dataset.npi);
+    if (r && await copyText(contactCard(r))) toast("Copied contact card for " + r.organization_name);
+    return;
+  }
+  if (String(window.getSelection())) return;   // user is selecting text, don't open/close the row
+  const tr = e.target.closest("tr.lead"); if (!tr || e.target.closest("a")) return;
+  const n = tr.dataset.npi; open.has(n) ? open.delete(n) : open.add(n); render();
+});
+$("stats").addEventListener("click", e => { const s = e.target.closest(".stat"); if (!s) return; quick = s.dataset.k; page = 0; render(); });
+$("q").addEventListener("input", () => { page = 0; render(); });
+$("fType").onchange = $("fState").onchange = () => { page = 0; render(); };
+$("prev").onclick = () => { page--; render(); window.scrollTo({top: 0}); };
+$("next").onclick = () => { page++; render(); window.scrollTo({top: 0}); };
+
+// ---------- export ----------
+const EXPORT = [
+  ["lead_score", "Lead score"], ["segment", "Type"], ["organization_name", "Agency name"], ["dba_other_names", "Also known as"],
+  ["authorized_official", "Decision-maker"], ["official_title", "Title"], ["official_phone", "Direct phone"],
+  ["phone", "Office phone"], ["fax", "Fax"], ["address", "Address"], ["city", "City"], ["state", "State"], ["zip", "ZIP"],
+  ["mailing_address", "Mailing address"], ["new_agency", "New agency"], ["recently_changed", "Recently changed"],
+  ["chain_size", "Agencies run by this contact"], ["enumeration_date", "Registered on"], ["last_updated", "Last updated"],
+  ["primary_taxonomy", "Main specialty"], ["npi", "NPI"], ["npi_lookup_url", "NPI Registry link"]];
+$("export").onclick = () => {
+  const cell = v => { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const lines = [EXPORT.map(c => c[1]).join(",")].concat(VIEW.map(r => EXPORT.map(c => cell(r[c[0]])).join(",")));
+  const blob = new Blob(["﻿" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"});
+  const states = [...new Set(VIEW.map(r => r.state))].sort();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `agency-leads-${states.length > 5 ? states.length + "-states" : states.join("-")}-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+// ---------- already-seen (hidden) agencies ----------
+// The list lives in a file on this computer (the app keeps it), so it survives restarts.
+async function hiddenCall(body) {
+  const r = await fetch("/api/hidden", body
+    ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {cache: "no-store"});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || "Couldn’t update the hidden list.");
+  HIDDEN = d.agencies || {}; drawHiddenCount();
+  return d;
+}
+const plural = (n, one, many) => n.toLocaleString() + " " + (n === 1 ? one : many);
+function drawHiddenCount() {
+  const n = Object.keys(HIDDEN).length;
+  $("hidCount").textContent = n
+    ? `You’ve hidden ${plural(n, "agency", "agencies")}. ${n === 1 ? "It’s" : "They’re"} left out of every search on this computer.`
+    : "Nothing hidden yet. Once an agency is in your CRM, click its row and press “Hide from future searches”.";
+  $("hidExport").disabled = !n;
+}
+const failMsg = e => /fetch|network|load/i.test(e.message)
+  ? "Lead Finder has closed, so that couldn’t be saved. Double-click Lead Finder to open it again." : e.message;
+async function hideRows(rows, quiet) {
+  rows = rows.filter(r => !HIDDEN[r.npi]);
+  if (!rows.length) return;
+  try { await hiddenCall({add: rows.map(r => ({npi: r.npi, name: r.organization_name, state: r.state}))}); }
+  catch (e) { return toast(failMsg(e)); }
+  rows.forEach(r => open.delete(r.npi)); render();
+  if (!quiet) toast(rows.length === 1 ? "Hid " + rows[0].organization_name : "Hid " + plural(rows.length, "agency", "agencies"),
+    "Undo", () => unhideNpis(rows.map(r => r.npi), true));
+}
+async function unhideNpis(npis, quiet) {
+  const gone = npis.map(n => [n, HIDDEN[n]]).filter(x => x[1]);
+  try { await hiddenCall({remove: npis}); } catch (e) { return toast(failMsg(e)); }
+  render();
+  if (!quiet) toast(npis.length === 1 ? "This agency will show in future searches again" : "Unhid " + plural(npis.length, "agency", "agencies"),
+    "Undo", () => hiddenCall({add: gone.map(([n, h]) => ({npi: n, name: h.name, state: h.state}))}).then(render, e => toast(failMsg(e))));
+}
+$("hidePage").onclick = () => hideRows(VIEW.slice(page * PAGE, page * PAGE + PAGE));
+$("hidNote").addEventListener("click", e => { if (e.target.id === "hidToggle") { showHidden = !showHidden; page = 0; render(); } });
+
+$("hidExport").onclick = () => {
+  const cell = v => { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const rows = Object.entries(HIDDEN).sort((a, b) => (a[1].name || "").localeCompare(b[1].name || ""));
+  const lines = ["NPI,Agency name,State,Hidden on"].concat(rows.map(([n, h]) => [n, h.name, h.state, h.hidden_on].map(cell).join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"}));
+  a.download = `lead-finder-hidden-agencies-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+// NPIs end in a check digit (Luhn with the 80840 prefix). Checking it keeps phone numbers out.
+function npiValid(n) {
+  if (!/^[12]\d{9}$/.test(n)) return false;      // every NPI starts with 1 or 2
+  let sum = 24;
+  for (let i = 8; i >= 0; i--) { let d = +n[i]; if ((8 - i) % 2 === 0) { d *= 2; if (d > 9) d -= 9; } sum += d; }
+  return (10 - sum % 10) % 10 === +n[9];
+}
+function parseCSV(text) {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === "," || c === "\t" || c === ";") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+function readHiddenFile(text) {
+  text = text.replace(/^\ufeff/, "");
+  if (/^\s*\{/.test(text)) {                       // a hidden-agencies.json file copied from another computer
+    const j = JSON.parse(text), ag = j.agencies || j;
+    return Object.entries(ag).filter(([n]) => npiValid(n)).map(([n, h]) => ({npi: n, name: (h && h.name) || "", state: (h && h.state) || ""}));
+  }
+  const rows = parseCSV(text).filter(r => r.some(c => c.trim()));
+  const head = (rows[0] || []).map(c => c.trim().toLowerCase());
+  const iN = head.findIndex(c => /\bnpi\b/.test(c) && !/link|url|\d{5}/.test(c));
+  const iA = head.findIndex(c => /agency|organi[sz]ation|company|account|^name$/.test(c));
+  const iS = head.findIndex(c => c === "state" || c === "st");
+  const out = new Map();
+  rows.slice(iN >= 0 ? 1 : 0).forEach(r => {
+    const cells = iN >= 0 ? [r[iN] || ""] : r;     // no NPI column: look for an NPI anywhere on the line
+    for (const c of cells) {
+      const n = iN >= 0 ? c.trim().replace(/\.0+$/, "")
+                        : ((c.match(/(?<!\d)\d{10}(?!\d)/g) || []).find(npiValid) || "");
+      if (npiValid(n)) { out.set(n, {npi: n, name: iA >= 0 ? (r[iA] || "").trim() : "", state: iS >= 0 ? (r[iS] || "").trim().toUpperCase().slice(0, 2) : ""}); break; }
+    }
+  });
+  return [...out.values()];
+}
+$("hidImport").onclick = () => { $("hidFile").value = ""; $("hidFile").click(); };
+$("hidFile").onchange = async () => {
+  const file = $("hidFile").files[0]; if (!file) return;
+  if (/\.xlsx?$/i.test(file.name)) return toast("Please save the spreadsheet as CSV first (File › Save As › CSV), then import that.");
+  let list;
+  try { list = readHiddenFile(await file.text()); } catch (e) { return toast("Couldn’t read that file. Use a .csv with an NPI column."); }
+  if (!list.length) return toast("No NPI numbers found in " + file.name + ". The file needs a column of 10-digit NPI numbers.");
+  const fresh = list.filter(x => !HIDDEN[x.npi]).length;
+  if (!fresh) return toast("All " + plural(list.length, "agency", "agencies") + " in that file are already hidden.");
+  if (!confirm(`Hide ${plural(fresh, "agency", "agencies")} from “${file.name}” in future searches?` +
+               (list.length > fresh ? `\n\n(${list.length - fresh} more in the file are already hidden.)` : ""))) return;
+  try { await hiddenCall({add: list}); } catch (e) { return toast(failMsg(e)); }
+  if (ALL.length) render();
+  toast("Imported: " + plural(fresh, "agency", "agencies") + " added to your hidden list");
+};
+hiddenCall().catch(() => { $("hidCount").textContent = "Couldn’t load your hidden list."; });
+
+// ---------- keep the app alive while this tab is open ----------
+async function ping() {
+  try { await fetch("/api/ping"); }
+  catch (e) { showBanner("The Lead Finder app has closed. Double-click Lead Finder again to run a new search. (Your table and download still work.)"); }
+}
+ping(); setInterval(ping, 20000);
+</script>
+</body>
+</html>

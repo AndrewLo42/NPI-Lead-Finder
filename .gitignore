@@ -1,0 +1,12 @@
+# Build output: share the zips through a GitHub Release, not the repo
+dist/
+
+# Made by build.sh from the files at the top level
+leadfinder/ui.html
+leadfinder/rsrc_windows_amd64.syso
+
+# Lead lists exported from the app (contain names and phone numbers)
+*.csv
+
+.DS_Store
+Thumbs.db

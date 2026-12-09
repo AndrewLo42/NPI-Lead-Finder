@@ -1,0 +1,51 @@
+LEAD FINDER — Home Health & Hospice agencies
+=============================================
+
+Works on any Mac with macOS 12 (Monterey) or newer.
+
+INSTALL (one time, about 1 minute)
+1. Drag "Lead Finder" (the blue house icon) into your Applications folder.
+2. Double-click it. macOS will say it can't check the app for malicious software,
+   because the app isn't from the App Store. Click "Done" (not "Move to Trash").
+3. Open System Settings > Privacy & Security. Scroll down to the message about
+   "Lead Finder" and click "Open Anyway". Enter your Mac password if asked.
+4. Double-click Lead Finder again and click "Open Anyway" one more time.
+   From now on it opens normally.
+
+USE IT
+1. Double-click Lead Finder. A search page opens in your web browser.
+2. Tick the states you want (or click a region like "Southeast").
+3. Choose Home Health, Hospice, or both. Press "Find agencies".
+4. When the list appears:
+   - Click a column name to sort by it (click again to reverse).
+   - Click the boxes at the top (New agencies, Independent, ...) to filter.
+   - Type in the search box to find a name, city, contact or ZIP code.
+   - Click any row to see the full address, fax and registration details.
+   - Click a phone number to call it with FaceTime or your iPhone.
+   - Click the small copy icon next to an agency name, contact or phone number
+     to copy it, then paste it into your CRM.
+   - Open a row and click "Copy contact card" to copy name, contact, phones,
+     address and NPI all at once (good for a CRM notes field).
+   - Already added an agency to your CRM? Open its row and click "Hide from
+     future searches". It won't show up again in any search on this computer.
+     "Hide all on this page" hides the 50 agencies you're looking at.
+     Hid one by mistake? Click "Show them" above the results, open the row
+     and click "Unhide".
+   - To share your hidden list with a teammate, click "Download list" under
+     "Already seen" and send them the file. They click "Import list" and
+     pick it. "Import list" also accepts a CRM export saved as CSV, as long
+     as it has an NPI column.
+   - Press "Download spreadsheet" to save the list you're looking at.
+     It lands in your Downloads folder and opens in Excel or Numbers.
+
+GOOD TO KNOW
+- You need an internet connection. The data comes straight from the
+  government's public NPI Registry, so it is always current.
+- Most states take under a minute. California, Texas and Florida take a few
+  minutes each. Selecting all states can take 20-40 minutes.
+- Lead Finder doesn't show an icon in the Dock. It lives in your browser tab,
+  and closes by itself a few minutes after you close that tab.
+- Closed the tab by accident? Just double-click Lead Finder again and the
+  page comes right back.
+- Calling these numbers is fine, but normal telemarketing and do-not-call
+  rules still apply.
