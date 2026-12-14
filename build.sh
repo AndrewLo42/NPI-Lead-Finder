@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 GO="${1:-go}"
-VERSION="2.0.0"
+VERSION="2.1.0"
 WINRES="$("$GO" env GOPATH)/bin/go-winres"
 [ -x "$WINRES" ] || "$GO" install github.com/tc-hib/go-winres@latest
 [ -f LeadFinder.png ] && [ -f LeadFinder.icns ] || { echo "Icon missing: run make_icon.py (needs Pillow)"; exit 1; }
