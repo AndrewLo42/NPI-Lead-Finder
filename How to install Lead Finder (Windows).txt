@@ -34,8 +34,10 @@ USE IT
      "Already seen" and send them the file. They click "Import list" and
      pick it. "Import list" also accepts a CRM export saved as CSV, as long
      as it has an NPI column.
-   - Press "Download spreadsheet" to save the list you're looking at.
-     It lands in your Downloads folder and opens in Excel.
+   - Press "Download & hide" to save the list you're looking at. It lands
+     in your Downloads folder and opens in Excel. Those agencies are
+     then hidden, so your next search only shows ones you haven't exported
+     yet. Clicked it by mistake? Press "Undo" in the message that pops up.
 
 GOOD TO KNOW
 - You need an internet connection. The data comes straight from the

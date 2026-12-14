@@ -10,7 +10,7 @@ Find home health and hospice agencies in any U.S. state, with the decision-maker
   - **New:** registered within the last 3–24 months, a window you choose.
   - **Changed:** an older agency whose record was updated recently. This often means a new owner, a move or a new administrator.
   - **Independent or Chain:** how many agencies the same contact runs.
-- **Makes CRM entry quick:** copy buttons next to names and phone numbers, a "Copy contact card" for each agency, and a CSV download of whatever you're viewing.
+- **Makes CRM entry quick:** copy buttons next to names and phone numbers, a "Copy contact card" for each agency, and a CSV download of whatever you're viewing. Downloaded agencies are hidden from later searches, so nothing gets exported twice.
 - **Remembers agencies you've already worked.** Hide them and they're left out of future searches. The hidden list can be exported and imported to share it with teammates, or imported from a CRM export with an NPI column.
 - **Writes names in normal capitals.** The registry stores names in ALL CAPS; the app shows "Sunrise Home Health of Maine LLC" instead.
 
