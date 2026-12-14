@@ -173,7 +173,7 @@
         <p><b>New</b>: the agency registered recently. New agencies are still setting up and often need vendors and services.</p>
         <p><b>Changed</b>: an older agency whose record was recently updated. This often means a new owner, a move or a new administrator.</p>
         <p><b>Independent</b>: the contact runs only this agency, so decisions are made locally. <b>Chain</b>: the same contact runs many agencies, so one deal can cover many locations.</p>
-        <p><b>Hiding</b>: once an agency is in your CRM, click its row and press “Hide from future searches”, or use “Hide all on this page”. Hidden agencies are left out of every later search on this computer. Use “Show them” above the results to see or unhide them.</p>
+        <p><b>Hiding</b>: “Download &amp; hide” saves the list you’re looking at and hides those agencies, so the next search only shows ones you haven’t exported yet. You can also hide one agency (click its row, then “Hide from future searches”) or a whole page. Hidden agencies are left out of every later search on this computer. Use “Show them” above the results to see or unhide them.</p>
         <p><b>Copying</b>: click the small copy icon next to any name or phone number, then paste it into your CRM. Click a row and use “Copy contact card” to copy everything at once.</p>
         <p><b>Score</b> (0–100) combines these and adds points when there is a direct phone number for the decision-maker. Start with the highest scores.</p>
       </details>
@@ -194,7 +194,7 @@
         <input type="text" id="q" placeholder="Search name, city, contact or ZIP…">
         <select id="fType"><option value="">All types</option><option value="Home Health">Home Health</option><option value="Hospice">Hospice</option></select>
         <select id="fState"></select>
-        <button class="btn ghost" id="export">⬇ Download spreadsheet</button>
+        <button class="btn ghost" id="export" title="Saves the agencies you’re looking at as a spreadsheet, then hides them from future searches so you don’t export them twice">⬇ Download &amp; hide</button>
       </div>
       <div class="tablewrap">
         <table>
@@ -369,7 +369,9 @@ function render() {
   const pages = Math.max(1, Math.ceil(VIEW.length / PAGE)); page = Math.min(page, pages - 1);
   const slice = VIEW.slice(page * PAGE, page * PAGE + PAGE);
   $("tbody").innerHTML = slice.map(rowHtml).join("") ||
-    `<tr><td colspan="${COLS.length}" class="empty" style="padding:40px">Nothing matches these filters.</td></tr>`;
+    `<tr><td colspan="${COLS.length}" class="empty" style="padding:40px">${!showHidden && nHid && nHid === ALL.length
+      ? "You’ve already downloaded or hidden every agency in this search. Try other states, or use “Show them” above."
+      : "Nothing matches these filters."}</td></tr>`;
   $("pageInfo").textContent = VIEW.length
     ? `Showing ${(page * PAGE + 1).toLocaleString()}–${Math.min(VIEW.length, (page + 1) * PAGE).toLocaleString()} of ${VIEW.length.toLocaleString()} agencies`
     : "0 agencies";
@@ -502,6 +504,7 @@ const EXPORT = [
   ["chain_size", "Agencies run by this contact"], ["enumeration_date", "Registered on"], ["last_updated", "Last updated"],
   ["primary_taxonomy", "Main specialty"], ["npi", "NPI"], ["npi_lookup_url", "NPI Registry link"]];
 $("export").onclick = () => {
+  if (!VIEW.length) return toast("Nothing to download: no agencies match these filters.");
   const cell = v => { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   const lines = [EXPORT.map(c => c[1]).join(",")].concat(VIEW.map(r => EXPORT.map(c => cell(r[c[0]])).join(",")));
   const blob = new Blob(["﻿" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"});
@@ -510,6 +513,10 @@ $("export").onclick = () => {
   a.href = URL.createObjectURL(blob);
   a.download = `agency-leads-${states.length > 5 ? states.length + "-states" : states.join("-")}-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  // Exported agencies are on their way into the CRM, so leave them out of later searches.
+  const n = VIEW.length, done = "Downloaded " + plural(n, "agency", "agencies");
+  if (VIEW.some(r => !HIDDEN[r.npi])) hideRows(VIEW.slice(), false, done + (n === 1 ? ". It won’t" : ". They won’t") + " show in future searches.");
+  else toast(done);
 };
 
 // ---------- already-seen (hidden) agencies ----------
@@ -532,13 +539,13 @@ function drawHiddenCount() {
 }
 const failMsg = e => /fetch|network|load/i.test(e.message)
   ? "Lead Finder has closed, so that couldn’t be saved. Double-click Lead Finder to open it again." : e.message;
-async function hideRows(rows, quiet) {
+async function hideRows(rows, quiet, msg) {
   rows = rows.filter(r => !HIDDEN[r.npi]);
   if (!rows.length) return;
   try { await hiddenCall({add: rows.map(r => ({npi: r.npi, name: r.organization_name, state: r.state}))}); }
   catch (e) { return toast(failMsg(e)); }
   rows.forEach(r => open.delete(r.npi)); render();
-  if (!quiet) toast(rows.length === 1 ? "Hid " + rows[0].organization_name : "Hid " + plural(rows.length, "agency", "agencies"),
+  if (!quiet) toast(msg || (rows.length === 1 ? "Hid " + rows[0].organization_name : "Hid " + plural(rows.length, "agency", "agencies")),
     "Undo", () => unhideNpis(rows.map(r => r.npi), true));
 }
 async function unhideNpis(npis, quiet) {
